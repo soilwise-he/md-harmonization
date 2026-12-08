@@ -26,6 +26,7 @@ import asyncio
 import databases
 from dotenv import load_dotenv
 from pygeometa.core import import_metadata
+from pygeometa.migrations import migrate
 
 # pygeometa import deferred inside functions to let module import fail gracefully
 
@@ -475,7 +476,7 @@ async def insert_record_and_related(mcf_in: Dict[str, Any], record_id: str, md5_
         if d.get('url') and d.get('url').startswith('http'):
             fmt = d.get('type') or c
             fmt = intl_str(fmt)
-            url = urllib.parse.quote_plus(d.get('url')) 
+            url = d.get('url') # this was url-parsed before, not sure why 
             name = d.get('name') 
             description = intl_str(d.get('description')) 
             await database.execute(f"""INSERT INTO {qn('distributions')} (
